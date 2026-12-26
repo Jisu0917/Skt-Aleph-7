@@ -30,7 +30,37 @@ async function post(path, body, who, expected, label, headers = {}) {
     throw Error("Unexpected password echo");
   const msg = {
     label,
-    path,
+    method: "POST",
+    path:
+      path.split("?user_id=")[0] +
+      (path.includes("?user_id=") ? "?user_id=[other]" : ""),
+    body: body.op
+      ? {
+          op: body.op,
+          target: body.data.id
+            ? accounts.find((x) => x.t === body.data.id)?.alias || "fixture"
+            : undefined,
+        }
+      : body.action || "credentials masked",
+    response:
+      ([
+        "Session ended",
+        "Not found",
+        "Invalid login credentials",
+        "Check observation order",
+        "Change before day three",
+      ].includes(r.message)
+        ? r.message
+        : null) ||
+      (r.plans
+        ? {
+            plans: r.plans.length,
+            tasks: r.tasks.length,
+            foreignRows: r.plans
+              .concat(r.tasks)
+              .filter((x) => x.owner_id !== who?.uid).length,
+          }
+        : undefined),
     actor: who?.alias || "anonymous",
     op: body.op || body.action || "auth",
     status: response.status,
@@ -94,6 +124,8 @@ try {
     });
     w.t = st.tasks[0].id;
   }
+  if (process.env.TEST_HASH_CHECK === "1")
+    await new Promise((resolve) => setTimeout(resolve, 16000));
   await post(
     edge,
     { action: "register", name: a.name, password },
@@ -147,7 +179,7 @@ try {
     const mine = await act(w, "export");
     for (const place of ["query", "header", "body"]) {
       const list = await post(
-        edge + (place === "query" ? "?user_id=" + x.alias : ""),
+        edge + (place === "query" ? "?user_id=" + x.uid : ""),
         { action: "list", ...(place === "body" ? { user_id: x.uid } : {}) },
         w,
         200,

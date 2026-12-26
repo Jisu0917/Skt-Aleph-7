@@ -22,6 +22,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
     [notice, say] = useState(""),
     [blocked, lock] = useState(false);
   useEffect(() => {
+    if (!name) return;
+    const timer = window.setTimeout(() => logout(), 8 * 60 * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  }, [name]);
+  useEffect(() => {
     const end = () => {
       setName("");
       say("세션이 끝났습니다. 다시 로그인해 주세요.");

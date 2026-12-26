@@ -16,7 +16,7 @@
 
 1. Node 24 이상에서 npm ci를 실행한다. 빈 전용 Supabase에서 7번 마이그레이션을 적용하고 study-account 함수를 배포한다. tests/legacy 안의 공개 SQL은 메모리 회귀 시험 전용이며 실서비스에 실행하지 않는다.
 2. .env.example을 .env.local로 복사하고 SUPABASE_URL과 SUPABASE_PUBLISHABLE_KEY를 채운다. 비밀키는 입력하지 않는다. npm run dev로 실행한다.
-3. npm test는 6번 계산·SQL 회귀와 관찰 수치, npm run db:check는 6번 기준 계약을 확인한다. npm run test:live -- --confirm-test-users는 전용 프로젝트에 임시 계정 두 개를 등록하고 권한·세션·계정 삭제를 검사한다. 시험 계정만 정리한다.
+3. npm test는 6번 계산·SQL 회귀와 7번 관찰 SQL을 메모리에서 검사한다. npm run db:check는 6번 기준 계약을 확인한다. npm run test:live -- --confirm-test-users는 전용 프로젝트에 임시 계정 두 개를 등록하고 권한·세션·계정 삭제를 검사한다. npm run test:ui -- --confirm-test-users는 게시된 사이트에서 임시 계정으로 모의 자료 이관과 일차 마감을 검사한다. Windows에서는 Edge, 다른 환경에서는 Playwright Chromium이 필요하다. 두 검사 모두 시험 계정만 정리한다.
 4. GitHub Actions 변수에 같은 공개 설정 두 개를 등록하고 Pages 원본을 Actions로 정한다. main의 전체 이력에서 T06 커밋 포함 여부를 검사하고 npm run build:pages 결과 out만 게시한다. 경로가 바뀌면 next.config.mjs와 scripts/pages.mjs의 저장소 경로를 함께 수정한다.
 
 ## 남은 한계

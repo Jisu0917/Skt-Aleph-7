@@ -191,7 +191,6 @@ begin
    select changed into switched from rule_changes where run_id=target;
    if op='changeRule' then
      if n<>2 or switched is not null or trim(data->>'after_rule')=obs.before_rule
-       or exists(select from completion_events e join tasks t on t.id=e.task_id where t.plan_id=obs.plan_id and e.created>(select max(closed) from observation_days where run_id=target))
        then raise sqlstate 'PT409' using message='Change before day three'; end if;
      insert into rule_changes(run_id,d1,d2,after_rule,reason) values(target,
        (select id from observation_days where run_id=target and seq=1),
@@ -240,6 +239,11 @@ begin
    perform 1 from tasks where id=target and deleted is null for update;
    if not found then raise sqlstate 'PT404' using message='Not found'; end if;
    if op='complete' then
+     if exists(select from observations o join tasks t on t.plan_id=o.plan_id
+       where t.id=target and (select count(*) from observation_days d where d.run_id=o.id)=2
+       and not exists(select from rule_changes c where c.run_id=o.id)) then
+       raise sqlstate 'PT409' using message='Change rule before completing another task';
+     end if;
      if request_id is null then raise exception 'missing request id'; end if;
      insert into completion_events(id,task_id) values(request_id,target) on conflict do nothing;
      if found then update tasks set done=true where id=target; end if;
