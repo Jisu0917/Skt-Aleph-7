@@ -1,5 +1,5 @@
 const pages = process.env.STUDY_PAGES === "1";
-const basePath = pages ? "/Skt-Aleph-6" : "";
+const basePath = pages ? "/Skt-Aleph-7" : "";
 const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
 const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
 if (
@@ -14,13 +14,13 @@ export default {
   basePath,
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
-    NEXT_PUBLIC_STUDY_URL: pages ? url : "",
-    NEXT_PUBLIC_STUDY_KEY: pages ? key : "",
+    NEXT_PUBLIC_STUDY_URL: url || "",
+    NEXT_PUBLIC_STUDY_KEY: key || "",
   },
   ...(pages
     ? {
         output: "export",
-        // Only the TSX UI is exported. The local development API is route.ts.
+        // The browser uses the remote authenticated API.
         pageExtensions: ["tsx", "jsx"],
         trailingSlash: true,
       }

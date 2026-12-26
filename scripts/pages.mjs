@@ -12,5 +12,5 @@ const result = spawnSync(
 );
 if (result.status !== 0) process.exit(result.status ?? 1);
 const html = readFileSync("out/index.html", "utf8");
-if (!html.includes("/Skt-Aleph-6/_next/")) throw Error("Missing project path");
+if (!html.includes("/Skt-Aleph-7/_next/")) throw Error("Missing project path");
 writeFileSync("out/.nojekyll", "");
